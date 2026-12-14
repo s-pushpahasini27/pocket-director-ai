@@ -1,0 +1,617 @@
+#studio {
+  min-height: 100svh;
+  font-size: 13px;
+  background: #101010;
+  color: #eee;
+  --line: #303030;
+}
+#studio button {
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-weight: 750;
+}
+#studio button:not(.yellow):hover {
+  background: #333;
+}
+.bar,
+.tools,
+#studio label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar {
+  padding: 14px 2vw;
+  border-bottom: 1px solid var(--line);
+}
+#profile {
+  margin-right: auto;
+  max-width: 28vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #aaa;
+}
+#exit svg:nth-child(2) {
+  color: var(--y);
+  width: 26px;
+  height: 26px;
+}
+#empty {
+  text-align: center;
+  width: 94%;
+}
+#studio #drop {
+  background: #181818;
+  border: 1px dashed #777;
+  height: min(34svh, 310px);
+  width: min(700px, 96%);
+  border-radius: 20px;
+  flex-direction: column;
+}
+#drop svg {
+  color: var(--y);
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+}
+#studio p {
+  color: #aaa;
+  line-height: 1.5;
+  font-weight: 500;
+}
+#empty p {
+  font-size: 16px;
+}
+#drop small {
+  font-size: 11px;
+  color: var(--y);
+}
+#studio .panel {
+  padding: 18px;
+  background: #191919;
+  overflow: auto;
+}
+#studio h4 {
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+.work {
+  display: grid;
+  grid-template-columns: clamp(210px, 20vw, 340px) 1fr clamp(260px, 22vw, 380px);
+  grid-template-rows: minmax(460px, 61vh) auto;
+  gap: 1px;
+  background: var(--line);
+}
+.work > * {
+  min-width: 0;
+}
+.monitor,
+#timeline {
+  background: #101010;
+}
+.monitor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+#view {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12px;
+}
+.tools {
+  padding: 8px 14px;
+  flex-wrap: wrap;
+}
+.tools output {
+  font: 12px monospace;
+  margin-right: auto;
+}
+#studio input,
+#studio select {
+  background: #292929;
+  border: 1px solid #444;
+  padding: 6px;
+  border-radius: 6px;
+  accent-color: var(--y);
+  min-width: 0;
+}
+#studio input[type="number"] {
+  width: 76px;
+}
+#studio input[type="range"] {
+  padding: 0;
+  margin: 0;
+}
+#studio input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+#studio label {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+#studio #cams button {
+  display: flex;
+  padding: 0;
+  max-width: 100%;
+  gap: 10px;
+}
+#cams span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#cams img {
+  width: 66px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+#cams > div {
+  border-bottom: 1px solid #333;
+  margin-bottom: 16px;
+  padding-bottom: 4px;
+}
+#metrics {
+  color: var(--y);
+  font-size: 12px;
+  margin: 14px 0;
+}
+#timeline {
+  grid-column: 1/-1;
+  padding: 0 2vw 24px;
+}
+#timeline .tools {
+  padding-inline: 0;
+}
+#timeline b {
+  margin-right: auto;
+}
+#scroll {
+  overflow: auto;
+  max-height: 42vh;
+}
+#lanes {
+  position: relative;
+}
+#rows > div {
+  display: flex;
+  height: 38px;
+}
+#studio #rows button {
+  display: block;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid #111;
+  background: #333 center/auto 100%;
+  opacity: 0.45;
+  text-shadow: 0 1px 4px #000;
+  border-radius: 5px;
+}
+#studio #rows button:disabled {
+  background: #202020;
+}
+#studio #rows .live,
+#studio #rows > div:first-child button {
+  opacity: 1;
+}
+#studio #rows .active {
+  color: black;
+  background: var(--y);
+  text-shadow: none;
+}
+#scrub {
+  width: 100%;
+  display: block;
+  height: 28px;
+}
+#needle {
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  width: 2px;
+  background: white;
+  pointer-events: none;
+  box-shadow: 0 0 4px #000;
+}
+#progress progress {
+  accent-color: var(--y);
+  display: block;
+  width: 100%;
+  margin: 18px 0;
+}
+#message {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--y);
+  color: black;
+  padding: 12px 22px;
+  border-radius: 10px;
+  max-width: 90vw;
+  z-index: 4;
+}
+@media (max-width: 950px) {
+  .work {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 44svh auto auto;
+  }
+  .monitor {
+    grid-area: 1/1/2/-1;
+  }
+  #timeline {
+    grid-row: 2;
+  }
+  .tools {
+    gap: 4px;
+  }
+  #studio button {
+    padding: 8px;
+  }
+  #profile {
+    display: none;
+  }
+  #exit {
+    margin-right: auto;
+  }
+  .bar {
+    gap: 3px;
+  }
+  #timeline b {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .work {
+    display: flex;
+    flex-direction: column;
+  }
+  .monitor {
+    height: 43svh;
+    order: -2;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  #timeline {
+    order: -1;
+  }
+  .tools output {
+    font-size: 10px;
+  }
+  #studio .tools button {
+    font-size: 12px;
+  }
+  #studio #timeline label {
+    margin: 0 8px;
+  }
+  #studio #timeline input[type="number"] {
+    width: 72px;
+  }
+  #studio #exit {
+    font-size: 0;
+    gap: 4px;
+  }
+  #studio #empty p {
+    font-size: 14px;
+  }
+  #drop small {
+    letter-spacing: 0;
+  }
+  #message {
+    width: 90%;
+  }
+}
+
+.blank #view,
+.blank #auto,
+.blank #auto + p,
+.blank #inspector label,
+.blank #inspector #metrics,
+.blank #inspector label + p {
+  display: none;
+}
+.blank #rows > div {
+  background: #1d1d1d;
+  color: #838383;
+  padding: 9px 14px;
+  border-bottom: 3px solid #101010;
+  border-radius: 5px;
+}
+.blank #scrub {
+  opacity: 0.6;
+}
+.blank input,
+.blank button:disabled {
+  cursor: default;
+}
+#studio #addFirst {
+  border: 1px dashed #626262;
+  padding: 18px;
+  width: 100%;
+  color: #ddd;
+}
+#studio #empty p {
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 12px auto;
+}
+#studio #drop p {
+  margin: 3px 0;
+}
+#studio #drop {
+  border-radius: 10px;
+  background: linear-gradient(145deg, #202020, #151515);
+}
+#studio #drop:hover {
+  border-color: var(--y);
+}
+#studio #drop svg {
+  height: 36px;
+}
+@media (max-width: 950px) {
+  #studio #drop {
+    height: 26svh;
+    min-height: 170px;
+  }
+  #studio .blank .monitor {
+    position: relative;
+  }
+  #studio .blank .work {
+    grid-template-rows: max(44svh, 285px) auto auto;
+  }
+}
+@media (max-width: 580px) {
+  #studio .blank .monitor {
+    min-height: 300px;
+  }
+}
+#studio #cams #addFirst {
+  padding: 14px 8px;
+  justify-content: center;
+}
+@media (max-width: 580px) {
+  #timeline .tools {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 8px;
+    padding-block: 10px;
+  }
+  #timeline .tools button {
+    grid-column: span 2;
+  }
+  #studio #timeline .tools label {
+    grid-column: span 3;
+    margin: 0;
+  }
+  #studio #timeline .tools input {
+    width: 100%;
+  }
+}
+#panels {
+  display: none;
+}
+#studio .bar {
+  gap: 7px;
+  padding: 10px 1.5vw;
+  min-height: 68px;
+}
+#studio #exit {
+  color: var(--y);
+  margin: 0;
+  padding-inline: 6px;
+}
+#exit svg {
+  width: 27px;
+  height: 27px;
+}
+#studio .projectName {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+}
+#studio #title {
+  background: none;
+  border: 1px solid transparent;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 750;
+  padding: 3px;
+  width: min(100%, 380px);
+  text-overflow: ellipsis;
+}
+#studio #title:hover {
+  border-color: #444;
+}
+#saved {
+  font:
+    11px "Manrope Variable",
+    sans-serif;
+  color: #aaa;
+  white-space: nowrap;
+}
+#saved.failed {
+  color: #ff8a79;
+}
+#studio #export {
+  border-radius: 30px;
+  padding-inline: 18px;
+}
+#magnify {
+  display: flex;
+  align-items: center;
+  border: 1px solid #383838;
+  border-radius: 9px;
+}
+#studio #magnify button {
+  padding: 7px;
+}
+#magnify output {
+  margin: 0;
+  text-align: center;
+  width: 28px;
+}
+#studio .monitor .tools {
+  background: #181818;
+  border-top: 1px solid #292929;
+  gap: 4px;
+}
+#studio .monitor .tools button {
+  padding: 9px;
+}
+#studio #play {
+  color: var(--y);
+}
+#studio .monitor:is(:fullscreen, .expanded) {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100vw;
+  height: 100dvh;
+}
+#studio #inspector label {
+  padding-block: 3px;
+}
+#studio #inspector #metrics {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #353535;
+}
+#studio #timeline .tools {
+  gap: 5px;
+}
+#studio #timeline .tools > button {
+  padding-inline: 9px;
+}
+#studio .panel h4 {
+  letter-spacing: -0.035em;
+}
+@media (max-width: 950px) {
+  #studio .work {
+    display: flex;
+    flex-direction: column;
+  }
+  #studio #panels {
+    display: flex;
+    gap: 8px;
+    order: -1;
+    padding: 8px 3vw;
+    background: #181818;
+  }
+  #studio #panels button {
+    flex: 1;
+    color: #aaa;
+  }
+  #studio #panels [aria-pressed="true"] {
+    background: #333;
+    color: var(--y);
+  }
+  #studio .monitor {
+    order: -2;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 45svh;
+    min-height: 275px;
+  }
+  #studio #timeline {
+    order: 0;
+    padding-inline: 3vw;
+  }
+  #project:not([data-panel="timeline"]) #timeline,
+  #project:not([data-panel="sources"]) #sources,
+  #project:not([data-panel="inspector"]) #inspector {
+    display: none;
+  }
+  #studio .panel {
+    padding: 24px 5vw;
+  }
+  #studio #timeline .tools {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px 4px;
+  }
+  #studio #timeline .tools > button {
+    grid-column: span 3;
+    gap: 5px;
+    padding-inline: 0;
+  }
+  #timeline #magnify,
+  #studio #timeline .tools label {
+    grid-column: span 4;
+    margin: 0;
+  }
+  #timeline #magnify {
+    justify-content: space-between;
+  }
+  #studio #timeline .tools label input {
+    width: 100%;
+  }
+}
+@media (max-width: 620px) {
+  #studio .bar span {
+    display: none;
+  }
+  #studio .bar {
+    padding-inline: 8px;
+    gap: 0;
+  }
+  #studio .bar button {
+    padding: 8px;
+  }
+  #studio #export {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  #studio #title {
+    font-size: 13px;
+  }
+  #studio .monitor .tools {
+    padding: 6px 8px;
+    gap: 0;
+    justify-content: space-between;
+  }
+  #studio .monitor .tools button {
+    padding: 8px 6px;
+  }
+  #studio .monitor .tools output {
+    margin: 0;
+    font-size: 10px;
+  }
+  #studio #ratio {
+    padding: 5px;
+  }
+  #studio #timeline .tools > button {
+    font-size: 12px;
+  }
+  #studio #timeline svg {
+    width: 16px;
+  }
+  #studio #drop small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 385px) {
+  #studio .monitor .tools button {
+    padding: 6px 4px;
+  }
+  #studio .monitor .tools svg {
+    width: 16px;
+  }
+  #studio #export svg {
+    display: none;
+  }
+}

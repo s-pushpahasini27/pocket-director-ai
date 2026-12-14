@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffd318" />
+    <link rel="icon" href="data:," />
+    <title>PocketDirector AI — Multicam video editor</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main id="home">
+      <div id="runway">
+        <div id="pin">
+          <div class="hero">
+            <header>
+              <a aria-label="PocketDirector AI" class="brand" href="#"
+                >P<i data-lucide="aperture"></i>cketDirector<sup>AI</sup></a
+              >
+              <nav>
+                <a href="#features">Features</a><a href="#how">How it works</a
+                ><button class="privacy">Privacy</button>
+              </nav>
+              <div class="row">
+                <button
+                  id="myProjects"
+                  aria-label="My projects"
+                  title="My projects"
+                >
+                  <i data-lucide="folder-open"></i><span>Projects</span></button
+                ><button data-auth="in">Sign In</button
+                ><button class="solid" data-auth="up">
+                  Sign Up <i data-lucide="arrow-up-right"></i>
+                </button>
+              </div>
+            </header>
+            <div class="stage">
+              <h1 aria-label="PocketDirector AI">
+                P<i data-lucide="aperture"></i>cket<br />Director<sup>AI</sup>
+              </h1>
+              <div id="film"></div>
+              <button id="camera" aria-label="Explore editing features">
+                <img src="/camera.png" alt="Professional camera" /><span
+                  ><i data-lucide="play"></i
+                ></span>
+              </button>
+            </div>
+            <div class="base">
+              <div class="intro">
+                <p>Turn multiple camera angles into one seamless edit.</p>
+                <div class="row">
+                  <button class="yellow start">
+                    Start editing <i data-lucide="arrow-up-right"></i></button
+                  ><button class="guest">
+                    Continue as Guest <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+              <button id="watch"><i data-lucide="play"></i> Watch demo</button
+              ><small class="time"
+                ><b></b> REC &nbsp; <output id="clock">00:00:00</output></small
+              >
+              <a class="scroll" href="#features"
+                >Explore features <i data-lucide="arrow-down"></i
+              ></a>
+            </div>
+          </div>
+
+          <section id="features" aria-label="Editing features" inert>
+            <div id="example">
+              <div class="shot">
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  poster="/director.jpg"
+                  src="/director.mp4"
+                  aria-label="Surf edit cutting between a wide shot, a wave and a close crop"
+                ></video>
+                <small id="angleLabel">A · Wide</small>
+              </div>
+              <div class="shot">
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  poster="/rescue.jpg"
+                  src="/rescue.mp4"
+                  aria-label="Night video with an exposure correction wipe"
+                ></video>
+                <canvas id="corrected" width="1280" height="720"></canvas>
+                <div id="wipe">
+                  <small>Original</small><small>Enhanced</small>
+                </div>
+              </div>
+              <div class="shot">
+                <video
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  poster="/reframe.jpg"
+                  src="/reframe.mp4"
+                  aria-label="A portrait guide following a moving skateboarder"
+                ></video>
+                <div id="tracking"><small>9:16</small></div>
+              </div>
+            </div>
+            <div class="feature-top">
+              <small id="counter">FEATURE &nbsp; 01 / 03</small>
+              <button id="playDemo" aria-label="Pause preview">
+                <i data-lucide="pause"></i>
+              </button>
+            </div>
+            <div class="feature-bottom">
+              <div class="copy">
+                <div id="descriptions"></div>
+                <button class="yellow start">
+                  Start editing <i data-lucide="arrow-up-right"></i>
+                </button>
+              </div>
+              <div
+                id="choices"
+                role="group"
+                aria-label="Feature previews"
+              ></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section id="how">
+        <small>HOW IT WORKS</small>
+        <h2>From clips to cut.</h2>
+        <article>
+          <strong>01</strong>
+          <h3>Import your angles</h3>
+          <p>
+            Choose clips from the same moment. Include shared sound for
+            automatic sync.
+          </p>
+        </article>
+        <article>
+          <strong>02</strong>
+          <h3>Review the edit</h3>
+          <p>
+            Inspect the suggested cuts, change cameras and fine-tune each frame.
+          </p>
+        </article>
+        <article>
+          <strong>03</strong>
+          <h3>Export locally</h3>
+          <p>
+            Choose a format, play through the final cut and save it on your
+            device.
+          </p>
+        </article>
+        <button class="solid start">
+          Open editor <i data-lucide="arrow-up-right"></i>
+        </button>
+      </section>
+      <footer>
+        <a href="#" class="brand" aria-label="PocketDirector AI home"
+          >P<i data-lucide="aperture"></i>cketDirector<sup>AI</sup> ↑</a
+        ><button class="privacy">Privacy</button>
+      </footer>
+    </main>
+    <main id="library" hidden></main>
+    <main id="studio" inert hidden></main>
+    <dialog id="modal"></dialog>
+
+    <script type="module" src="/main.js"></script>
+    <dialog id="tour" aria-label="PocketDirector showcase">
+      <div>
+        <strong>PocketDirector AI</strong
+        ><button id="endTour" aria-label="Close demo">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <video controls playsinline preload="none" src="/showcase.mp4"></video>
+      <aside id="chapters">
+        <select id="sectionSelect" aria-label="Jump to demo chapter"></select>
+        <p></p>
+      </aside>
+      <button class="yellow" id="tryEdit">
+        Edit sample project <i data-lucide="arrow-up-right"></i>
+      </button>
+    </dialog>
+  </body>
+</html>

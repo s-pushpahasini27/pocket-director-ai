@@ -1,0 +1,334 @@
+[hidden] {
+  display: none !important;
+}
+.brand,
+.hero .stage h1,
+#library h2 {
+  font-family: "Space Grotesk Variable", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.075em;
+}
+.brand {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.brand svg,
+.hero .stage h1 svg {
+  width: 0.55em;
+  height: 0.55em;
+  vertical-align: -0.016em;
+  stroke-width: 2.6;
+  margin-inline: 0.065em 0.01em;
+}
+.brand sup,
+.hero h1 sup {
+  vertical-align: super;
+  margin: 0 0 0 0.22em;
+  font-size: 0.32em;
+  letter-spacing: -0.035em;
+}
+.hero h1 sup {
+  vertical-align: top;
+  margin-top: 0.38em;
+  font-size: 0.23em;
+}
+#myProjects {
+  gap: 6px;
+}
+#library {
+  background: #101010;
+  min-height: 100dvh;
+  color: #fafafa;
+}
+#library header {
+  height: 76px;
+  border-bottom: 1px solid #303030;
+  gap: 12px;
+}
+#library #libHome {
+  padding: 0;
+}
+#library header .row {
+  min-width: 0;
+}
+#owner {
+  color: #bbb;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#signOut {
+  white-space: nowrap;
+}
+.shelf {
+  max-width: 1480px;
+  margin: auto;
+  padding: clamp(36px, 6vw, 92px) 5vw;
+}
+.libTitle,
+.libTools,
+.filters,
+.libTools label,
+.localNote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.libTitle {
+  justify-content: space-between;
+  margin-bottom: 42px;
+}
+.libTitle h2 {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 84px);
+}
+.libTools {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #333;
+}
+.filters {
+  margin-right: auto;
+  gap: 6px;
+}
+.filters button,
+.libTools label,
+.libTools select {
+  border-radius: 10px;
+  padding: 12px 15px;
+  color: #c7c7c7;
+  font-size: 14px;
+  white-space: pre;
+}
+.filters button[aria-pressed="true"] {
+  background: #303030;
+  color: var(--y);
+}
+.libTools label,
+.libTools select {
+  background: #1a1a1a;
+  border: 1px solid #373737;
+}
+.libTools input {
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  width: 100%;
+}
+.libTools label:focus-within {
+  border-color: var(--y);
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 34px 22px;
+  margin: 26px 0 52px;
+}
+.projectCard {
+  position: relative;
+  min-width: 0;
+}
+.projectCard > button:first-child {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.poster {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  background: #202020;
+}
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.projectCard:hover img {
+  transform: scale(1.04);
+}
+.poster small,
+.poster time {
+  position: absolute;
+  padding: 6px 10px;
+  color: white;
+  background: #090909cd;
+  border-radius: 6px;
+  font: 12px monospace;
+}
+.poster small {
+  top: 12px;
+  left: 12px;
+  color: var(--y);
+}
+.poster time {
+  bottom: 12px;
+  right: 12px;
+}
+.projectCard strong,
+.projectCard span {
+  display: block;
+  margin-right: 44px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.projectCard strong {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  margin-top: 14px;
+}
+.projectCard span,
+.localNote,
+#libStatus {
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.projectCard > button + button {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  width: 40px;
+  height: 42px;
+}
+.emptyShelf {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 11vh 16px;
+  background: #161616;
+  border: 1px dashed #383838;
+  border-radius: 18px;
+}
+.emptyShelf svg {
+  color: var(--y);
+  width: 42px;
+  height: 42px;
+  margin-bottom: 20px;
+}
+.emptyShelf p {
+  max-width: 42ch;
+  line-height: 1.65;
+  margin: 12px auto 0;
+  color: #aaa;
+}
+#projectDialog h3 {
+  padding-right: 28px;
+  font-size: 25px;
+  overflow-wrap: anywhere;
+  margin-bottom: 18px;
+}
+#projectDialog:has(video) {
+  width: min(850px, 95vw);
+}
+#projectDialog video {
+  width: 100%;
+  max-height: 59vh;
+  background: black;
+}
+#projectDialog .row {
+  justify-content: space-between;
+  margin-top: 20px;
+}
+#dismiss {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+.actions {
+  display: grid;
+  gap: 17px;
+  text-align: left;
+}
+.actions button {
+  justify-content: start;
+}
+.actions button:last-child {
+  color: #ff9f91;
+}
+@media (max-width: 1100px) {
+  #myProjects span {
+    display: none;
+  }
+  .hero header .row {
+    gap: 14px;
+  }
+}
+@media (max-width: 860px) {
+  .libTools {
+    flex-wrap: wrap;
+  }
+  .filters {
+    width: 100%;
+  }
+  .libTools label {
+    flex: 1;
+    min-width: 0;
+  }
+  .libTitle {
+    margin-bottom: 24px;
+  }
+}
+@media (max-width: 620px) {
+  .hero .stage h1 {
+    font-size: min(21vw, 11.4svh);
+  }
+  .hero header .row,
+  #library header .row {
+    gap: 9px;
+  }
+  .hero header .solid {
+    padding: 9px 11px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  #library header {
+    height: 64px;
+  }
+  .libTitle .yellow {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .libTools {
+    gap: 10px;
+  }
+  .libTools select,
+  .libTools label,
+  .filters button {
+    font-size: 12px;
+    padding: 11px;
+  }
+  .filters {
+    justify-content: space-between;
+  }
+  .filters button {
+    flex: 1;
+  }
+  .shelf .localNote {
+    align-items: start;
+  }
+  .localNote svg {
+    flex: none;
+  }
+}
+@media (max-width: 365px) {
+  .brand {
+    font-size: 14px;
+  }
+  .hero header .row {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .hero header .solid {
+    padding: 8px;
+  }
+  .libTitle h2 {
+    font-size: 29px;
+  }
+}

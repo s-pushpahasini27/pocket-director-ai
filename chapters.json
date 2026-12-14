@@ -1,0 +1,62 @@
+[
+  {
+    "time": 0,
+    "title": "POCKETDIRECTOR AI",
+    "text": "Edit video on your device. Your footage stays with you."
+  },
+  {
+    "time": 4.087,
+    "title": "01    MEDIA",
+    "text": "Start with three clips, including a narrated surf sequence."
+  },
+  {
+    "time": 8.183,
+    "title": "02    AUTO CUT",
+    "text": "Compare angles by sharpness, exposure and stability. Undo to return."
+  },
+  {
+    "time": 12.042,
+    "title": "03    TEXT",
+    "text": "Add a title to the selected clip and check it in the preview."
+  },
+  {
+    "time": 16.076,
+    "title": "04    FILTERS",
+    "text": "Compare looks on the same frame."
+  },
+  {
+    "time": 20.282,
+    "title": "05    CAPTIONS",
+    "text": "Transcribe the original voice locally. Tap a line to correct it."
+  },
+  {
+    "time": 24.393,
+    "title": "06    MUSIC",
+    "text": "Layer a beat under the dialogue and control the mix."
+  },
+  {
+    "time": 32.042,
+    "title": "07    TIMELINE",
+    "text": "Drag a clip into a new position with a mouse or a finger."
+  },
+  {
+    "time": 34.169,
+    "title": "08    SPEED",
+    "text": "Retime a clip. The timeline updates to match."
+  },
+  {
+    "time": 40.321,
+    "title": "09    REFRAME",
+    "text": "Switch to vertical video with smart reframing."
+  },
+  {
+    "time": 42.826,
+    "title": "10    EXPORT",
+    "text": "Render the edit locally and save a copy in Projects."
+  },
+  {
+    "time": 48.468,
+    "title": "11    PLAYBACK",
+    "text": "Review the finished video or reopen an editable copy."
+  }
+]
