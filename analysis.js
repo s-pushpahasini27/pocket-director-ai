@@ -68,7 +68,7 @@ export async function envelope(file, ctx) {
     const data = audio.getChannelData(0),
       step = Math.round(audio.sampleRate / 50);
     return Float32Array.from(
-      { length: Math.min(4500, Math.floor(data.length / step)) },
+      { length: Math.floor(data.length / step) },
       (_, i) => {
         let sum = 0;
         for (let n = i * step; n < (i + 1) * step; n += 4)
@@ -83,6 +83,8 @@ export async function envelope(file, ctx) {
 // Positive offset means that this recording starts later than the reference.
 export function align(a, b) {
   if (!a || !b) return null;
+  a = a.subarray(0, 4500);
+  b = b.subarray(0, 4500);
   let best = 0.48,
     lag = null;
   const overlap = Math.max(50, Math.floor(Math.min(a.length, b.length) * 0.4));

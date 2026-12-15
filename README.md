@@ -24,6 +24,10 @@ After building, run `node compare.test.mjs` to check local imports, synchronized
 
 ## Hackathon walkthrough
 
+Drag the yellow edges of the selected cut to change its In and Out points. Drag the center to reorder it. The blue waveform follows source audio through cuts, trims and speed changes. The green waveform shows looping music. Source files above the 100 MiB audio-analysis limit, silent tracks and unsupported codecs may have no waveform.
+
+Use **+ Text** or **+ Video / image** in Timeline for independent overlays. Drag a layer to move it, select it to trim its edges, and use Size, Opacity, X and Y to place it. Raise and Lower change stacking order. Video overlays are muted. Layers stay at their project times when you trim or reorder the main edit. A layer that falls past the end can be moved back to the playhead. Drafts include layer files and settings. Run `node timeline.test.mjs` after building to test desktop and mobile editing and verify exported layers.
+
 Choose **Watch demo** on the opening screen to play [the 53-second walkthrough](public/showcase.mp4). The chapter menu jumps straight to a tool. Choose **Edit sample project** to open an independent draft. The empty editor also offers **Try sample project**. Three short Pexels clips are bundled from the sources below. First wave includes original narration synthesized with Windows speech for caption testing. The sample library uses precomputed frame analysis, with the normal local analysis path as a fallback. No connection to a stock media site is required.
 
 In **Media**, choose **Multi-camera** to align several recordings of one event, or **Sequence** to append independent clips in order. After the first import the default changes to Sequence. The top timeline row accepts mouse or touch dragging. Focus a clip and use Alt plus the left or right arrow as a keyboard alternative. Lower rows switch the camera for that time range.

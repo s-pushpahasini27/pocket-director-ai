@@ -1,0 +1,231 @@
+#stack {
+  border-top: 1px solid #303030;
+  padding: 5px 0;
+  font-size: 12px;
+}
+.layerBar,
+.layerValues {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.layerBar b {
+  color: #bbb;
+}
+#stack button {
+  background: #242424;
+  min-height: 36px;
+  padding-inline: 12px;
+}
+#stack #addVisual,
+#stack #addTitleLayer {
+  color: #ffda4a;
+}
+#layerProps {
+  padding: 8px 0 2px;
+}
+#layerText,
+#visualName {
+  min-width: 90px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#layerText {
+  font-size: 16px;
+}
+#layerColor {
+  height: 38px;
+  width: 44px;
+}
+#layerProps #deleteLayer {
+  color: #ffafa8;
+}
+#layerProps #closeLayer {
+  background: #ffd319;
+  color: #111;
+}
+#layerProps .layerValues {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+#layerProps .layerValues label {
+  margin: 4px 0;
+  gap: 7px;
+  color: #ccc;
+}
+#layerProps .layerValues input {
+  width: 100%;
+  height: 32px;
+}
+#studio #rows > div:first-child button.active,
+#studio #rows .layerBlock {
+  position: relative;
+  overflow: visible;
+  min-width: 0;
+  flex: none;
+}
+#studio #rows > div:first-child button {
+  flex: none;
+  min-width: 0;
+  padding-inline: 0;
+}
+#studio #rows .recoverLayer {
+  position: sticky;
+  left: 0;
+  color: #ffd319;
+  background: #302c1b;
+  opacity: 1;
+  max-width: 80vw;
+  text-overflow: ellipsis;
+}
+#studio #rows > div:first-child button.active {
+  text-align: center;
+  z-index: 1;
+}
+.edge {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(20px, 27%);
+  cursor: ew-resize;
+  touch-action: none;
+  background: #ffd319;
+  color: #191919;
+  text-shadow: none;
+  z-index: 3;
+}
+.edge:before {
+  content: "";
+  height: 16px;
+  width: 3px;
+  background: #141414;
+  border-radius: 3px;
+}
+.edge.start {
+  left: -1px;
+  border-radius: 5px 0 0 5px;
+}
+.edge.end {
+  right: -1px;
+  border-radius: 0 5px 5px 0;
+}
+#needle {
+  z-index: 3;
+}
+.trimHint {
+  pointer-events: none;
+  position: fixed;
+  z-index: 80;
+  transform: translateX(-50%);
+  font: 700 13px monospace;
+  border-radius: 6px;
+  background: #ffd319;
+  color: #101010;
+  padding: 8px 12px;
+}
+#rows .layerLane {
+  height: 44px;
+  position: relative;
+  margin: 3px 0;
+  background: #191919;
+  border-radius: 6px;
+}
+#studio #rows .layerBlock {
+  display: block;
+  position: absolute;
+  height: 100%;
+  background: #51447c;
+  opacity: 1;
+  cursor: grab;
+  touch-action: none;
+  text-align: center;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 0;
+}
+#studio #rows .layerBlock.video {
+  background: #275577;
+}
+#studio #rows .layerBlock.image {
+  background: #285953;
+}
+#studio #rows .layerBlock[aria-pressed="true"] {
+  border: 2px solid #ffd319;
+}
+#rows .audioLane,
+#rows .songLane {
+  height: 32px;
+  margin: 2px 0 4px;
+  position: relative;
+  font:
+    11px/30px "Manrope Variable",
+    sans-serif;
+}
+.audioLane span {
+  display: block;
+  background: #142936;
+  border-right: 2px solid #111;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 5px;
+  color: #a6c4d2;
+  text-align: center;
+}
+.wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#rows .songLane {
+  padding: 0;
+}
+.songLane span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  padding: 0 9px;
+  background: #072420bb;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 950px) {
+  #stack button {
+    min-height: 40px;
+    padding-inline: 10px;
+  }
+  #layerProps .layerValues {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  #layerProps .layerValues label {
+    margin: 0;
+  }
+  #layerText,
+  #visualName {
+    flex-basis: 75%;
+  }
+  #stack .layerBar {
+    gap: 4px;
+  }
+  #stack .layerBar button {
+    flex: auto;
+  }
+  #stack .layerBar b {
+    margin-right: 5px;
+  }
+  #studio #rows > div:first-child button.active {
+    font-size: 10px;
+  }
+  #scroll {
+    max-height: 50svh;
+  }
+}

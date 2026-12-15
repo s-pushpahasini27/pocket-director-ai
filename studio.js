@@ -1,5 +1,12 @@
 import "./studio.css";
 import {
+  mediaLibrary,
+  layerToolbar,
+  dragTime,
+  edges,
+  waveform,
+} from "./timeline.js";
+import {
   rack,
   stock,
   asset,
@@ -56,6 +63,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
  <label>Fade through black<input id="fade" type="checkbox"></label></section>
  <div id="timeline"><div class="tools"><b>Timeline <small>Drag clips to reorder</small></b><button id="undo">${icon("undo-2")} Undo</button><button id="redo"><i data-lucide="redo-2"></i> Redo</button><button id="split">${icon("scissors")} Split</button><button id="remove">${icon("trash-2")} Delete</button>
  <div id="magnify"><button id="zoomOut" aria-label="Zoom out timeline"><i data-lucide="minus"></i></button><output id="level">1×</output><button id="zoomIn" aria-label="Zoom in timeline"><i data-lucide="plus"></i></button></div><label>In <input type="number" id="start" step=".01"></label><label>Out <input type="number" id="end" step=".01"></label></div>
+ ${layerToolbar}
  <div id="scroll"><div id="lanes"><input type="range" id="scrub" step=".001" min="0" aria-label="Playhead"><div id="rows"><div>Cut</div><div>C1</div><div>C2</div></div><div id="needle"></div></div></div></div></div></div>
  <div id="message" role="status" hidden></div><dialog id="progress"><h3 id="task"></h3><p id="status"></p><progress></progress><button id="cancel">Cancel export</button></dialog>
  <svg width="0" height="0" style="position:absolute"><filter id="sharp"><feConvolveMatrix order="3" kernelMatrix="0 -0.22 0 -0.22 1.88 -0.22 0 -0.22 0" preserveAlpha="true"/></filter></svg>`;
@@ -118,6 +126,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     const state = {
       name: field.value.trim() || "Untitled project",
       tracks: tracks.map(({ v, file, ...data }) => data),
+      layers: copyLayers(),
       cuts,
       index,
       pos,
@@ -346,6 +355,9 @@ export function setup(icons, exit, projects, owner, existing, copy) {
         if (restore) {
           $("mode").value = "sequence";
           cuts = restore.cuts;
+          layers = restore.layers || [];
+          for (const layer of layers)
+            if (layer.file) await media.load(layer.file);
           muted = restore.muted;
           original = restore.original ?? true;
           volume = restore.volume ?? 36;
@@ -427,6 +439,8 @@ export function setup(icons, exit, projects, owner, existing, copy) {
   function snapshot() {
     return {
       cuts: structuredClone(cuts),
+      layers: copyLayers(),
+      selected,
       index,
       pos,
       offsets: tracks.map((a) => a.raw),
@@ -452,6 +466,8 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     to.push(snapshot());
     const prev = from.pop();
     cuts = prev.cuts;
+    layers = prev.layers;
+    selected = prev.selected;
     index = prev.index;
     pos = prev.pos;
     prev.offsets.forEach((o, i) => (tracks[i].raw = o));
@@ -813,6 +829,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
   };
   $("original").onchange = (e) => {
     original = e.target.checked;
+    timeline();
     tracks.forEach((a) => (a.v.muted = muted || !original));
     schedule();
   };
@@ -884,7 +901,250 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     .querySelectorAll("[data-sample]")
     .forEach((b) => (b.onclick = () => samples([+b.dataset.sample])));
 
+  let layers = [],
+    selected = null;
+  const media = mediaLibrary(lifetime.signal);
+  const copyLayers = () => layers.map((l) => ({ ...l }));
+  const currentLayer = () => layers.find((l) => l.key === selected);
+  const percent = (n) => (100 * n) / total() + "%";
+  function locate(t) {
+    pos = clamp(t, 0, total());
+    index = cuts.findIndex((c, i) => before(i) + length(c) > pos);
+    if (index < 0) index = cuts.length - 1;
+  }
+  function properties() {
+    const l = currentLayer();
+    $("stack").hidden = !cuts.length;
+    $("layerProps").hidden = !l;
+    if (!l) return;
+    $("layerText").hidden = $("layerColor").hidden = l.kind !== "text";
+    $("visualName").hidden = l.kind === "text";
+    $("visualName").textContent =
+      (l.kind === "video" ? "Muted · " : "") + (l.file?.name || "");
+    $("lowerLayer").disabled = l === layers[0];
+    $("raiseLayer").disabled = l === layers.at(-1);
+    for (const k of ["Text", "Color", "Size", "Opacity", "X", "Y"]) {
+      const field = $("layer" + k);
+      if (document.activeElement !== field)
+        field.value = l[k.toLowerCase()] ?? "";
+    }
+  }
+  function selectLayer(l) {
+    stop();
+    selected = l?.key;
+    if (l && (pos < l.start || pos >= l.end)) locate(l.start);
+    render();
+  }
+  function addLayer(file, element) {
+    const kind = !file
+      ? "text"
+      : element.tagName === "VIDEO"
+        ? "video"
+        : "image";
+    const start = pos >= total() - 0.05 ? 0 : pos;
+    const limit = kind === "video" ? element.duration : Infinity;
+    const layer = {
+      key: crypto.randomUUID(),
+      kind,
+      file,
+      start,
+      end: Math.min(total(), start + (kind === "video" ? limit : 3)),
+      offset: 0,
+      limit,
+      x: kind === "text" ? 50 : 72,
+      y: kind === "text" ? 66 : 28,
+      size: kind === "text" ? 10 : 42,
+      opacity: 100,
+      color: "#ffffff",
+      text: "Your text",
+    };
+    remember();
+    layers.push(layer);
+    selectLayer(layer);
+    if (!file) {
+      $("layerText").focus();
+      $("layerText").select();
+    }
+  }
+  $("addTitleLayer").onclick = () => addLayer();
+  $("addVisual").onclick = () => {
+    stop();
+    $("visualFile").click();
+  };
+  $("visualFile").onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    openTask("Opening layer");
+    status(file.name);
+    try {
+      const element = await media.load(file);
+      addLayer(file, element);
+    } catch (error) {
+      report(error.message);
+    } finally {
+      $("progress").close();
+    }
+  };
+  $("closeLayer").onclick = () => selectLayer(null);
+  for (const [name, direction] of [
+    ["lowerLayer", -1],
+    ["raiseLayer", 1],
+    ["deleteLayer", 0],
+  ]) {
+    $(name).onclick = () => {
+      const l = currentLayer(),
+        i = layers.indexOf(l);
+      if (i < 0) return;
+      remember();
+      layers.splice(i, 1);
+      if (direction) layers.splice(i + direction, 0, l);
+      else selected = null;
+      render();
+    };
+  }
+  for (const key of ["Text", "Color", "Size", "Opacity", "X", "Y"]) {
+    const field = $("layer" + key);
+    let editing;
+    field.oninput = () => {
+      const l = currentLayer();
+      if (!l) return;
+      if (editing !== l || playing) remember();
+      editing = l;
+      l[key.toLowerCase()] =
+        field.type === "range" ? +field.value : field.value;
+      if (pos < l.start || pos >= l.end) {
+        locate(l.start);
+        preview();
+        inspector();
+      } else draw();
+      if (key === "Text") timeline();
+      schedule();
+    };
+    field.onchange = field.onblur = () => (editing = null);
+  }
+  function layerRow(layer) {
+    const row = document.createElement("div");
+    row.className = "layerLane";
+    const bar = document.createElement("button");
+    bar.className = "layerBlock " + layer.kind;
+    bar.setAttribute("aria-pressed", String(layer.key === selected));
+    bar.textContent =
+      layer.text && layer.kind === "text"
+        ? layer.text
+        : layer.file?.name || "Text";
+    bar.title = bar.textContent;
+    if (layer.start >= total()) {
+      bar.className = "recoverLayer";
+      bar.textContent = "Move to playhead · " + bar.title;
+      bar.onclick = () => {
+        remember();
+        const duration = layer.end - layer.start;
+        layer.start = pos >= total() - 0.05 ? 0 : pos;
+        layer.end = layer.start + duration;
+        selectLayer(layer);
+      };
+      row.append(bar);
+      return row;
+    }
+    const place = (l) => {
+      bar.style.left = percent(l.start);
+      bar.style.width = percent(Math.min(l.end, total()) - l.start);
+    };
+    place(layer);
+    function bind(node, key) {
+      dragTime(
+        node,
+        $("scroll"),
+        total(),
+        stop,
+        (delta) => {
+          const l = { ...layer };
+          if (key === "start") {
+            l.start = clamp(
+              layer.start + delta,
+              layer.kind === "video"
+                ? Math.max(0, layer.start - layer.offset)
+                : 0,
+              Math.min(total(), layer.end) -
+                Math.min(0.05, total() - layer.start),
+            );
+            if (layer.kind === "video") l.offset += l.start - layer.start;
+          } else if (key === "end") {
+            l.end = clamp(
+              Math.min(total(), layer.end) + delta,
+              Math.min(total(), l.start + 0.05),
+              Math.min(total(), l.start + l.limit - l.offset),
+            );
+          } else {
+            const d = Math.min(total(), l.end) - l.start;
+            l.start = clamp(l.start + delta, 0, total() - d);
+            l.end = l.start + d;
+          }
+          place(l);
+          return {
+            l,
+            label: l.start.toFixed(2) + " – " + l.end.toFixed(2) + " s",
+          };
+        },
+        (result) => {
+          if (!result) return timeline();
+          remember();
+          Object.assign(layer, result.l);
+          selectLayer(layer);
+        },
+        () => selectLayer(layer),
+      );
+    }
+    bind(bar);
+    if (layer.key === selected) edges(bar, bind);
+    row.append(bar);
+    return row;
+  }
+  function cutHandles(button, c, i) {
+    const a = tracks[c.id],
+      speed = c.speed || 1;
+    edges(button, (handle, key) => {
+      dragTime(
+        handle,
+        $("scroll"),
+        total(),
+        stop,
+        (delta) => {
+          const value =
+            key === "start"
+              ? clamp(c.start + delta * speed, a.offset, c.end - 0.05)
+              : clamp(
+                  c.end + delta * speed,
+                  c.start + 0.05,
+                  a.offset + a.duration,
+                );
+          const change = (value - c[key]) / speed;
+          handle.style.transform =
+            "translateX(" + (change / total()) * $("lanes").clientWidth + "px)";
+          $(key).value = (value - a.offset).toFixed(2);
+          return {
+            value,
+            label:
+              (key === "start" ? "In " : "Out ") +
+              (value - a.offset).toFixed(2) +
+              " s",
+          };
+        },
+        (result) => {
+          if (result && Math.abs(result.value - c[key]) > 0.0001) {
+            remember();
+            c[key] = result.value;
+            pos =
+              before(i) + (key === "end" ? Math.max(0, length(c) - 0.04) : 0);
+          }
+          render();
+        },
+      );
+    });
+  }
   function timeline() {
+    properties();
     const rows = $("rows");
     rows.replaceChildren();
     const laneWidth =
@@ -935,15 +1195,37 @@ export function setup(icons, exit, projects, owner, existing, copy) {
         if (width < 89 && !b.disabled) b.textContent = width >= 28 ? label : "";
         b.onclick = () => {
           stop();
+          selected = null;
           index = i;
           pos = before(i);
           render();
           if (a) switchTo(a.id);
         };
+        if (!a && i === index) cutHandles(b, c, i);
         lane.append(b);
       });
       rows.append(lane);
       if (!a) {
+        const soundRow = document.createElement("div");
+        soundRow.className = "audioLane";
+        soundRow.title = "Source audio";
+        soundRow.style.opacity = muted || !original ? ".4" : "1";
+        for (const c of cuts) {
+          const a = tracks[c.id],
+            cell = document.createElement("span");
+          cell.style.width = percent(length(c));
+          const wave = waveform(
+            a.env,
+            (laneWidth * length(c)) / total(),
+            c.start - a.offset,
+            c.end - c.start,
+          );
+          if (wave) cell.append(wave);
+          else cell.textContent = "No waveform";
+          soundRow.append(cell);
+        }
+        rows.append(soundRow);
+        for (const layer of [...layers].reverse()) rows.append(layerRow(layer));
         if (cuts.some((c) => c.overlay || tracks[c.id].cues?.length)) {
           const text = document.createElement("div");
           text.className = "textLane";
@@ -963,7 +1245,12 @@ export function setup(icons, exit, projects, owner, existing, copy) {
         if (song) {
           const music = document.createElement("div");
           music.className = "songLane";
-          music.textContent = "♫   " + song.name;
+          const wave = waveform(songAudio, laneWidth, 0, total(), true);
+          if (wave) music.append(wave);
+          const name = document.createElement("span");
+          name.textContent = "♫   " + song.name;
+          music.append(name);
+          music.style.opacity = muted || !volume ? ".4" : "1";
           rows.append(music);
         }
       }
@@ -980,9 +1267,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
   }
   $("scrub").oninput = (e) => {
     stop();
-    pos = +e.target.value;
-    index = cuts.findIndex((c, i) => before(i) + length(c) > pos);
-    if (index < 0) index = cuts.length - 1;
+    locate(+e.target.value);
     timeline();
     inspector();
     preview();
@@ -1052,6 +1337,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
       c,
       a.cues?.find((q) => q.start <= t && t < q.end),
     );
+    media.paint(ctx, layers, pos, playing);
   }
   async function preview() {
     const id = ++token;
@@ -1059,13 +1345,27 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     stabilize = stabilizer();
     const a = tracks[cut().id];
     try {
-      await seek(a.v, localTime() - a.offset);
+      await Promise.all([
+        seek(a.v, localTime() - a.offset),
+        media.prepare(layers, pos),
+      ]);
       if (id === token) draw();
     } catch (e) {
       if (id === token) report(e.message);
     }
   }
   function render() {
+    media.prune(
+      new Set(
+        [
+          layers,
+          ...history.map((h) => h.layers),
+          ...future.map((h) => h.layers),
+        ]
+          .flat()
+          .map((l) => l.file),
+      ),
+    );
     $("undo").disabled = !history.length;
     $("redo").disabled = !future.length;
     sources();
@@ -1074,6 +1374,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     preview();
   }
   function stop() {
+    media.pause();
     token++;
     playing = false;
     pauseSong();
@@ -1083,6 +1384,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
   }
   $("sound").onclick = () => {
     muted = !muted;
+    timeline();
     schedule();
     tracks.forEach((a) => (a.v.muted = muted || !original));
     if (playing) playSong();
@@ -1109,7 +1411,10 @@ export function setup(icons, exit, projects, owner, existing, copy) {
         stabilize = stabilizer();
         timeline();
         inspector();
-        await seek(v, localTime() - a.offset);
+        await Promise.all([
+          seek(v, localTime() - a.offset),
+          media.prepare(layers, pos),
+        ]);
         if (id !== token) return;
         v.muted = muted || !original;
         v.playbackRate = c.speed || 1;
@@ -1139,6 +1444,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
         }
         if (id !== token) return;
         v.pause();
+        media.pause();
         pauseSong();
         pos = base + length(c);
         update();
