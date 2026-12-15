@@ -69,13 +69,24 @@ export function library({ icons, home, start, signOut }) {
     const blob = await db.movie(item.id);
     if (!blob) throw Error("The saved export is unavailable.");
     show(
-      '<video controls playsinline></video><div class="row"></div>',
+      '<video controls playsinline></video><div class="row"></div><p role="status"></p>',
       item.name,
     );
     previewUrl = URL.createObjectURL(blob);
     $("#details video").src = previewUrl;
+    const share = db.fileShare(blob, item.name);
+    const status = $("#details p");
     $("#details .row").append(
       action("Download", () => db.download(blob, item.name)),
+      ...(share
+        ? [
+            action("Share", () =>
+              share().catch((e) => {
+                status.textContent = e.message;
+              }),
+            ),
+          ]
+        : []),
       action("Edit a copy", () => open(item, true, item.published)),
     );
   }

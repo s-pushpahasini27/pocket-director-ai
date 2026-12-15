@@ -65,14 +65,38 @@ export function write(record, files, skip, output) {
     if (output) store("exports").put(output, record.id);
   });
 }
+function movieName(blob, name) {
+  return (
+    name.replace(/[^\p{L}\p{N} ._-]/gu, "_") +
+    (blob.type.includes("mp4") ? ".mp4" : ".webm")
+  );
+}
 export function download(blob, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download =
-    name.replace(/[^\p{L}\p{N} ._-]/gu, "_") +
-    (blob.type.includes("mp4") ? ".mp4" : ".webm");
+  a.download = movieName(blob, name);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+export function fileShare(blob, name) {
+  if (!navigator.share || !navigator.canShare) return null;
+  try {
+    const file = new File([blob], movieName(blob, name), {
+      type: blob.type.split(";")[0],
+    });
+    const data = { files: [file] };
+    if (!navigator.canShare(data)) return null;
+    return async () => {
+      try {
+        await navigator.share(data);
+      } catch (error) {
+        if (error.name !== "AbortError")
+          throw Error("Sharing unavailable. Download the video to share it.");
+      }
+    };
+  } catch {
+    return null;
+  }
 }
 export function draftSession(owner, existing, duplicate, notify) {
   let id = duplicate || !existing ? crypto.randomUUID() : existing.id;

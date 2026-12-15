@@ -158,10 +158,12 @@ try {
   await p.selectOption("#ratio", "16:9");
   await sleep(520);
   step("10    EXPORT", "Render the edit locally and save a copy in Projects.");
-  const downloaded = p.waitForEvent("download", { timeout: 55000 });
   await click("#export");
+  await click("#startExport");
   await sleep(1100);
-  await jump(downloaded);
+  await jump(p.waitForSelector("#saveMovie", { timeout: 55000 }));
+  await click("#saveMovie");
+  await click("#finishExport");
   await move("#browse");
   await click("#browse");
   await sleep(750);

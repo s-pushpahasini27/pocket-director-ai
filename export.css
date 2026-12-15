@@ -1,0 +1,145 @@
+#delivery {
+  width: min(440px, 94vw);
+  max-height: 94dvh;
+  padding: 18px 22px 22px;
+  border: 1px solid #414141;
+  background: #191919;
+  border-radius: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 14px 70px #0009;
+  font-size: 14px;
+}
+#delivery .deliveryHead,
+#delivery .deliveryInfo,
+#delivery .deliveryActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#delivery h2 {
+  margin: 0;
+  font:
+    700 24px "Space Grotesk Variable",
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+#delivery .deliveryHead {
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+#delivery #dismissExport {
+  margin-right: -10px;
+}
+#delivery .proof {
+  background: #090909;
+  height: clamp(120px, 26dvh, 224px);
+  border-radius: 9px;
+  overflow: hidden;
+}
+#delivery .proof:has(video:not([hidden])) {
+  height: clamp(150px, 39dvh, 350px);
+}
+#delivery .proof > * {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+#delivery .deliveryInfo {
+  margin: 12px 0 18px;
+}
+#deliveryName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#deliveryTime {
+  font:
+    12px ui-monospace,
+    Consolas,
+    monospace;
+  color: #ccc;
+}
+#delivery .deliveryFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#delivery .deliveryFields label {
+  display: grid;
+  justify-content: stretch;
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  gap: 6px;
+  color: #bdbdbd;
+}
+#delivery .deliveryFields select {
+  font-size: 16px;
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  color: white;
+  border-radius: 9px;
+  color-scheme: dark;
+}
+#delivery #sizeInfo,
+#delivery #fileInfo {
+  margin: 14px 0;
+  color: #eee;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#delivery #fileInfo {
+  margin-bottom: 18px;
+}
+#delivery p {
+  margin: 14px 0 18px;
+  font-size: 13px;
+  color: #bbb;
+}
+#delivery button {
+  min-height: 44px;
+  border-radius: 10px;
+}
+#delivery button.yellow,
+#delivery #finishExport,
+#delivery #stopExport {
+  width: 100%;
+  margin: 0;
+}
+#delivery #shareMovie,
+#delivery #stopExport {
+  background: #303030;
+  flex: 1 0 34%;
+}
+#delivery #finishExport {
+  margin-top: 6px;
+}
+#delivery #deliveryStatus:not(:empty) {
+  margin-top: 10px;
+  color: var(--y);
+  font-size: 13px;
+  text-align: center;
+}
+#delivery progress {
+  accent-color: var(--y);
+  display: block;
+  width: 100%;
+}
+@media (max-width: 480px), (max-height: 670px) {
+  #delivery {
+    padding: 10px 16px 16px;
+  }
+  #delivery .deliveryHead {
+    margin-bottom: 6px;
+  }
+  #delivery .proof {
+    height: clamp(100px, 22dvh, 180px);
+  }
+  #delivery .deliveryInfo {
+    margin: 10px 0 12px;
+  }
+}

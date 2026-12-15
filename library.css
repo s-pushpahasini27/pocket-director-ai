@@ -233,6 +233,8 @@
 }
 #projectDialog .row {
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 20px;
 }
 #dismiss {

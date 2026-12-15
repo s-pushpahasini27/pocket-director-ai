@@ -14,7 +14,13 @@ The director samples up to 24 frames per clip. Local BlazeFace and CenterNet mod
 
 Select a segment in the top timeline row. Lower rows show available cameras for each segment. Select an angle that covers the segment, or split it first. In and Out are source seconds. Deleting closes the gap. Zoom before panning if no crop margin is available. Rescue applies simple translation smoothing, exposure adjustment and a sharpening filter where supported. It cannot restore missing detail.
 
-Export renders in real time with the selected camera's sound and the music mix unless muted. Keep the tab visible. The long edge is 1280 pixels. The recording format is browser-dependent. Short projects are recommended. Switching sources can introduce brief pauses. This demo has no cloud storage, background export or cross-device recovery.
+Choose an aspect ratio under the monitor, then open **Export**. Pick 720p or 1080p (short edge) and a format. MP4 is preferred when supported. WebM is available on compatible browsers. The size estimate uses the target bitrate. The actual file can be smaller or larger. **Start export** renders locally in real time with the current audio mix. Keep the tab visible. Switching apps cancels the render. Review the result, download it, or share it through the device share sheet when supported. **Projects → Edited** keeps the last successful render. Switching sources can introduce brief pauses. This demo has no cloud storage, background export or cross-device recovery.
+
+After building, run `node export.test.mjs` to check touch controls, cancellation, saved playhead position, H.264 and VP8 decoding, sound and simulated file sharing in Chrome.
+
+In **Adjust → Compare angles**, scrub through overlapping footage to compare source frames, sampled detail, exposure, stability and overall scores. Each score uses 30 points for detail, 30 for exposure, 20 for stability and up to 20 for subject confidence. Auto cut adds four points to the previous camera when deciding whether to switch. Check offsets in Media when audio sync is unverified. If an angle only covers part of a cut, switching keeps the original camera outside the overlap. Undo restores the original cut in one step.
+
+After building, run `node compare.test.mjs` to check local imports, synchronized scrubbing, switching, draft recovery and undo with existing clips. The test blocks off-site requests. Devices without a working WebGL 2 backend use the smaller face detector on the CPU.
 
 ## Hackathon walkthrough
 

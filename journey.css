@@ -106,6 +106,7 @@
   height: calc(400svh + 100dvh);
 }
 #pin {
+  overflow-anchor: none;
   height: 100dvh;
   position: sticky;
   top: 0;

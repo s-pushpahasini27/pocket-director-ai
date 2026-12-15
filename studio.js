@@ -20,7 +20,9 @@ import {
   seek,
   clamp,
 } from "./analysis.js";
-import { draftSession, download } from "./projects.js";
+import { draftSession } from "./projects.js";
+import { exportPanel } from "./export.js";
+import { comparePanel, replacement } from "./compare.js";
 export function setup(icons, exit, projects, owner, existing, copy) {
   const lifetime = new AbortController();
   const root = document.querySelector("#studio");
@@ -43,6 +45,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
  <select id="ratio" aria-label="Aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option></select><button id="full" aria-label="Fullscreen preview" title="Fullscreen preview"><i data-lucide="maximize"></i></button></div></div>
  ${rack(icon)}
  <section class="panel" id="inspector"><h4 id="decision">Cut inspector</h4><p id="reason">Import clips to compare sharpness, lighting and stability across angles.</p><div id="metrics"></div>
+ <button id="compare" hidden>${icon("film")} Compare angles</button>
  <label>Camera<select id="angle"></select></label>
  <label>Smart reframe<input id="smart" type="checkbox"></label>
  <label>Zoom<input id="zoom" type="range" min="1" max="3" step=".01"></label>
@@ -66,7 +69,6 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     pos = 0,
     playing = false,
     token = 0,
-    rec = null,
     ac,
     bus,
     muted = false,
@@ -98,7 +100,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
   };
   $("progress").oncancel = (e) => {
     e.preventDefault();
-    if (rec || speechJob) $("cancel").click();
+    if (speechJob) $("cancel").click();
   };
   let savingTimer,
     dirty = false,
@@ -249,7 +251,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
   root.ondragover = (e) => e.preventDefault();
   root.ondrop = (e) => {
     e.preventDefault();
-    if (!$("progress").open)
+    if (!root.querySelector("dialog[open]"))
       load([...e.dataTransfer.files], null, $("mode").value === "sequence");
   };
   function initAudio() {
@@ -520,6 +522,20 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     render();
   }
   $("angle").onchange = (e) => switchTo(+e.target.value);
+  const compare = comparePanel(root, icons, (parts, otherId, at) => {
+    remember();
+    const original = cut();
+    pos = before(index) + (at - original.start) / (original.speed || 1);
+    cuts.splice(index, 1, ...parts);
+    index += parts.findIndex((part) => part.id === otherId);
+    render();
+    report("Switched to C" + (otherId + 1) + " · Undo to restore");
+  });
+  $("compare").onclick = () => {
+    stop();
+    compare(tracks, cut(), localTime(), fmt);
+  };
+  $("comparison").addEventListener("close", () => preview());
   function metrics() {
     const a = tracks[cut().id],
       m = sample(a, localTime());
@@ -544,6 +560,9 @@ export function setup(icons, exit, projects, owner, existing, copy) {
   const keys = ["smart", "zoom", "x", "y", "rescue", "fade"];
   function inspector() {
     metrics();
+    $("compare").hidden = !tracks.some(
+      (a) => a.id !== cut().id && replacement(cut(), a).length,
+    );
     effects();
     $("angle").replaceChildren(
       ...tracks.map((a) => {
@@ -977,7 +996,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
     stop();
     size();
     if (cuts.length) {
-      draw();
+      preview();
       schedule();
     }
   };
@@ -1095,7 +1114,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
         v.muted = muted || !original;
         v.playbackRate = c.speed || 1;
         draw();
-        if (exporting && rec.state === "inactive") rec.start(500);
+        if (exporting && index === 0) exporting.start();
         await v.play();
         if (id !== token) return;
         playSong();
@@ -1113,8 +1132,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
           if (Math.floor(pos * 4) !== last) {
             last = Math.floor(pos * 4);
             metrics();
-            if (exporting)
-              status($("time").textContent + " · Keep this tab visible");
+            if (exporting) exporting.progress(pos / total());
           }
           if (v.ended || pos >= base + length(c) - 0.012) break;
           await new Promise(requestAnimationFrame);
@@ -1129,72 +1147,52 @@ export function setup(icons, exit, projects, owner, existing, copy) {
       }
       if (id === token) {
         stop();
-        if (exporting) rec.stop();
+        if (exporting) exporting.complete();
       }
     } catch (e) {
       if (id === token) {
         stop();
-        if (exporting) $("cancel").click();
-        report(e.message);
+        if (exporting) exporting.fail();
+        else report(e.message);
       }
     }
   }
-  $("export").onclick = () => {
+  const openExport = exportPanel(root, canvas, icons);
+  $("export").onclick = async () => {
     if (!cuts.length) return;
     stop();
-    if (!window.MediaRecorder || !canvas.captureStream)
-      return report("Video recording unavailable. Try current Chrome or Edge.");
-    const mime = ["video/webm;codecs=vp8,opus", "video/mp4", "video/webm"].find(
-      (m) => MediaRecorder.isTypeSupported(m),
-    );
-    if (!mime) return report("No supported encoder available.");
-    const stream = canvas.captureStream(30);
-    if (!muted) stream.addTrack(bus.stream.getAudioTracks()[0]);
-    const chunks = [];
-    let cancelled = false;
-    try {
-      rec = new MediaRecorder(stream, {
-        mimeType: mime,
-        videoBitsPerSecond: 6000000,
-      });
-    } catch (e) {
-      return report(e.message);
-    }
-    const done = () => {
-      stream.getVideoTracks()[0].stop();
-      $("progress").close();
-      rec = null;
-      if (cancelled || !chunks.length) return;
-      const blob = new Blob(chunks, { type: mime });
-      download(
-        blob,
-        (field.value.trim() || "PocketDirector") +
-          "-" +
-          $("ratio").value.replace(":", "x"),
-      );
-      save(blob).then((ok) => {
-        if (!ok)
-          report("Video downloaded. Local storage could not save this export.");
-      });
-    };
-    rec.ondataavailable = (e) => {
-      if (e.data.size) chunks.push(e.data);
-    };
-    rec.onstop = done;
-    rec.onerror = () => {
-      cancelled = true;
-      stop();
-      report("Recording failed. Try a shorter edit.");
-    };
-    $("cancel").onclick = () => {
-      cancelled = true;
-      stop();
-      if (rec.state === "inactive") done();
-      else rec.stop();
-    };
-    openTask("Exporting " + $("ratio").value, true);
-    status("Preparing video…");
-    run(true);
+    if (dirty) save();
+    const savedIndex = index,
+      savedPosition = pos;
+    const expected = token + 1;
+    await preview();
+    if (
+      token !== expected ||
+      lifetime.signal.aborted ||
+      root.querySelector("dialog[open]")
+    )
+      return;
+    const ok = openExport({
+      name: field.value.trim() || "PocketDirector",
+      ratio: $("ratio").value,
+      duration: total(),
+      time: fmt(total()),
+      audio:
+        !muted && (original || (songAudio && volume > 0))
+          ? bus.stream.getAudioTracks()[0]
+          : null,
+      run,
+      stop,
+      save,
+      restore() {
+        stop();
+        index = savedIndex;
+        pos = savedPosition;
+        size();
+        render();
+      },
+    });
+    if (!ok) report("No video encoder available. Try current Chrome or Edge.");
   };
   document.addEventListener(
     "keydown",
@@ -1205,7 +1203,7 @@ export function setup(icons, exit, projects, owner, existing, copy) {
           (scrollY < root.offsetTop - 2 ||
             scrollY >= root.offsetTop + root.offsetHeight)) ||
         !cuts.length ||
-        $("progress").open ||
+        root.querySelector("dialog[open]") ||
         e.target.matches("button,input,select")
       )
         return;

@@ -96,6 +96,7 @@ try {
     await page.screenshot({ path: "test-" + width + ".jpg" });
   }
   await page.setViewportSize({ width: 1300, height: 960 });
+  await page.waitForFunction(() => document.querySelector("#pin").clientHeight === 960);
   await page.click(".guest");
   await page.waitForFunction(() => !document.querySelector("#studio").inert);
   await page.evaluate(() =>
@@ -155,6 +156,9 @@ try {
   console.log("Draft survived reload");
   const dl = page.waitForEvent("download", { timeout: 25000 });
   await page.locator("#export").click();
+  await page.click("#startExport");
+  await page.click("#saveMovie");
+  await page.click("#finishExport");
   const download = await dl;
   const path = await download.path();
   const pixels = execFileSync(ffmpeg.path, [

@@ -6,12 +6,10 @@ async function detect(canvas) {
     if (!model) {
       const { Human } = await import("@vladmandic/human");
       const off = { enabled: false };
-      const backend = document.createElement("canvas").getContext("webgl2")
-        ? "webgl"
-        : "cpu";
       model = new Human({
-        backend,
+        backend: "cpu",
         modelBasePath: location.origin + "/",
+        wasmPath: location.origin + "/",
         cacheSensitivity: 0,
         filter: off,
         gesture: off,
@@ -28,12 +26,24 @@ async function detect(canvas) {
           liveness: off,
         },
         object: {
-          enabled: backend === "webgl",
+          enabled: false,
           modelPath: "centernet.json",
           minConfidence: 0.35,
         },
       });
-      await model.tf.setBackend(backend);
+      // A canvas may expose WebGL even when the tensor backend can't use it.
+      // Resolve the backend before detect() can probe unbundled runtimes.
+      let accelerated = false;
+      try {
+        if (model.tf.env().get("WEBGL_VERSION") === 2)
+          accelerated = await model.tf.setBackend("webgl");
+      } catch {
+        // Devices with disabled or lost GPU contexts use local face detection.
+      }
+      if (!accelerated && !(await model.tf.setBackend("cpu")))
+        throw Error("No local inference backend");
+      model.config.backend = accelerated ? "webgl" : "cpu";
+      model.config.object.enabled = accelerated;
     }
     const result = await model.detect(canvas);
     if (result.error) throw Error(result.error);
@@ -221,7 +231,10 @@ export async function inspect(track, status) {
     }
     // Reuse the last detection for almost identical shots, especially on CPU.
     const change = reference
-      ? frame.reduce((sum, pixel, k) => sum + Math.abs(pixel - reference[k]), 0) / frame.length
+      ? frame.reduce(
+          (sum, pixel, k) => sum + Math.abs(pixel - reference[k]),
+          0,
+        ) / frame.length
       : Infinity;
     if (change > 2) {
       subject = await detect(c);
@@ -241,6 +254,7 @@ export async function inspect(track, status) {
       light,
       focus,
       steady,
+      confidence: subject?.confidence || 0,
       x: subject?.x ?? (cx / weight || 0.5),
       y: subject?.y ?? (cy / weight || 0.5),
       label: subject?.label || "Contrast only · model unavailable",
@@ -257,6 +271,7 @@ export function sample(track, t) {
     )
   ];
 }
+export const continuityBonus = 4;
 export function direct(tracks) {
   const end = Math.max(...tracks.map((a) => a.duration + a.offset));
   const points = new Set([0, end]);
@@ -272,7 +287,8 @@ export function direct(tracks) {
       stop = times[i],
       t = (start + stop) / 2,
       last = cuts.at(-1);
-    const rank = (a) => sample(a, t).score + (last?.id === a.id ? 4 : 0);
+    const rank = (a) =>
+      sample(a, t).score + (last?.id === a.id ? continuityBonus : 0);
     const best = tracks
       .filter((a) => t >= a.offset && t < a.offset + a.duration)
       .sort((a, b) => rank(b) - rank(a))[0];

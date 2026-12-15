@@ -151,8 +151,14 @@ try {
   assert.match(await clips.nth(1).textContent(), /C3/);
   const dl = p.waitForEvent("download", { timeout: 45000 });
   await tap("#export");
+  await shot("export");
+  await tap("#startExport");
+  await p.locator("#saveMovie").waitFor({ timeout: 44000 });
+  await shot("result");
+  await tap("#saveMovie");
+  await tap("#finishExport");
   const file = await dl;
-  await file.saveAs("test-finish.webm");
+  const path = await file.path();
   execFileSync(ffmpeg.path, [
     "-loglevel",
     "error",
@@ -160,7 +166,7 @@ try {
     "-ss",
     "0.7",
     "-i",
-    "test-finish.webm",
+    path,
     "-frames:v",
     "1",
     "-vf",
@@ -173,7 +179,7 @@ try {
     "-ss",
     "9",
     "-i",
-    "test-finish.webm",
+    path,
     "-t",
     "1",
     "-vn",
